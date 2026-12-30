@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gesture Reactions — Local Camera Test</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0f1117;
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      gap: 16px;
+    }
+    header {
+      width: 100%;
+      max-width: 1060px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 { font-size: 20px; font-weight: 650; }
+    .sub { font-size: 13px; color: #94a3b8; }
+    .btn-row { display: flex; gap: 8px; }
+    button {
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #1f2937; border: 1px solid #374151; }
+    button:hover { filter: brightness(1.1); }
+    .layout {
+      width: 100%;
+      max-width: 1060px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 16px;
+    }
+    .stage {
+      position: relative;
+      background: #000;
+      border: 1px solid #1f2937;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+    }
+    .badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(15, 17, 23, 0.78);
+      border: 1px solid #334155;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .panel {
+      background: #161922;
+      border: 1px solid #262b38;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 7px 9px;
+      background: #1e2330;
+      border-radius: 8px;
+    }
+    .stat span:first-child { color: #94a3b8; }
+    .ok { color: #4ade80; font-weight: 600; }
+    .warn { color: #facc15; font-weight: 600; }
+    .err { color: #fb7185; font-weight: 600; }
+    .gestures {
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.65;
+      background: #1e2330;
+      padding: 9px 11px;
+      border-radius: 8px;
+    }
+    .log {
+      flex: 1;
+      min-height: 130px;
+      max-height: 190px;
+      overflow-y: auto;
+      background: #0b0d12;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 8px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      white-space: pre-wrap;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gesture Reactions — Browser Test</h1>
+      <div class="sub">No Meet needed. Tests Chrome Extension v1.1.0 directly on your webcam.</div>
+    </div>
+    <div class="btn-row">
+      <button id="startBtn">Start Camera</button>
+      <button id="stopBtn" class="secondary">Stop</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <div class="stage">
+      <video id="preview" autoplay playsinline muted></video>
+      <div id="hookBadge" class="badge">Waiting for camera…</div>
+    </div>
+
+    <aside class="panel">
+      <div class="stat"><span>Extension Hook</span><span id="extHook" class="warn">Checking…</span></div>
+      <div class="stat"><span>Video Track</span><span id="trackInfo">—</span></div>
+      <div class="stat"><span>Detector</span><span id="detectorState" class="warn">Idle</span></div>
+      <div class="stat"><span>Hands Seen</span><span id="handCount">0</span></div>
+      <div class="stat"><span>Current Gesture</span><span id="gestureName">—</span></div>
+      <div class="stat"><span>Detect Latency</span><span id="latency">—</span></div>
+
+      <div class="gestures">
+        <b>Quick Preview (click any):</b>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px;">
+          <button class="secondary" onclick="testEffect('thumbs_up')">👍 Bubble</button>
+          <button class="secondary" onclick="testEffect('thumbs_down')">👎 Bubble</button>
+          <button class="secondary" onclick="testEffect('hearts')">❤️ Hearts</button>
+          <button class="secondary" onclick="testEffect('balloons')">✌️ Balloons</button>
+          <button class="secondary" onclick="testEffect('confetti')">🎉 Confetti</button>
+          <button class="secondary" onclick="testEffect('fireworks')">🎆 Fireworks</button>
+          <button class="secondary" onclick="testEffect('rain_storm')">🌧️ Storm</button>
+          <button class="secondary" onclick="testEffect('lasers')">🤘 Lasers</button>
+        </div>
+      </div>
+
+      <div id="log" class="log">Ready. Click "Start Camera" to begin.\n</div>
+    </aside>
+  </main>
+
+  <script>
+    const video = document.getElementById("preview");
+    const hookBadge = document.getElementById("hookBadge");
+    const extHook = document.getElementById("extHook");
+    const trackInfo = document.getElementById("trackInfo");
+    const detectorState = document.getElementById("detectorState");
+    const handCountEl = document.getElementById("handCount");
+    const gestureNameEl = document.getElementById("gestureName");
+    const latencyEl = document.getElementById("latency");
+    const logEl = document.getElementById("log");
+
+    let currentStream = null;
+    let lastErrorLogged = "";
+
+    function addLog(text) {
+      const t = new Date().toLocaleTimeString();
+      logEl.textContent += `[${t}] ${text}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function checkInstalled() {
+      const installed = !!window.__macGestureReactionsInstalled;
+      extHook.textContent = installed ? "HOOKED ✓" : "NOT LOADED";
+      extHook.className = installed ? "ok" : "err";
+      addLog(installed ? "Extension inject.js detected." : "Extension inject.js NOT detected! Load/Reload unpacked extension and refresh.");
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window) return;
+      const msg = event.data;
+      if (!msg || msg.source !== "mac-gesture-reactions-status") return;
+
+      if (msg.type === "DETECT_STATUS") {
+        if (msg.ok) {
+          detectorState.textContent = "LIVE ✓";
+          detectorState.className = "ok";
+          handCountEl.textContent = String(msg.handCount ?? 0);
+          gestureNameEl.textContent = msg.gesture || "—";
+          latencyEl.textContent = `${msg.latencyMs ?? 0} ms`;
+          lastErrorLogged = "";
+        } else {
+          detectorState.textContent = "ERROR";
+          detectorState.className = "err";
+          if (msg.error && msg.error !== lastErrorLogged) {
+            lastErrorLogged = msg.error;
+            addLog("Detector error: " + msg.error);
+          }
+        }
+      } else if (msg.type === "TRIGGERED") {
+        addLog(`Triggered: ${msg.gesture} -> ${msg.effect}`);
+        hookBadge.textContent = `Reaction: ${msg.effect}`;
+      }
+    });
+
+    async function startCamera() {
+      stopCamera();
+      addLog("Requesting camera via getUserMedia...");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+          audio: false
+        });
+        currentStream = stream;
+        video.srcObject = stream;
+        const track = stream.getVideoTracks()[0];
+        const label = track ? (track.label || "unnamed") : "none";
+        const isCanvas = label.toLowerCase().includes("canvas") || label.toLowerCase().includes("stream");
+        trackInfo.textContent = label.slice(0, 22);
+        hookBadge.textContent = window.__macGestureReactionsInstalled ? "Camera LIVE (Extension Hooked)" : "Camera LIVE (No Extension)";
+        addLog(`Stream active. Track label: "${label}"`);
+        if (!isCanvas && window.__macGestureReactionsInstalled) {
+          addLog("Note: Track label isn't canvas—make sure extension master toggle is ON.");
+        }
+      } catch (err) {
+        addLog("Camera error: " + err.message);
+        hookBadge.textContent = "Camera failed";
+      }
+    }
+
+    function stopCamera() {
+      if (currentStream) {
+        currentStream.getTracks().forEach((t) => t.stop());
+        currentStream = null;
+        video.srcObject = null;
+        hookBadge.textContent = "Stopped";
+        detectorState.textContent = "Idle";
+        detectorState.className = "warn";
+      }
+    }
+
+    function testEffect(effect) {
+      window.postMessage({ source: "mac-gesture-reactions-ext", type: "TEST_EFFECT", effect }, "*");
+      addLog("Manual preview: " + effect);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startCamera);
+    document.getElementById("stopBtn").addEventListener("click", stopCamera);
+
+    setTimeout(checkInstalled, 200);
+    // Auto-start camera right away for instant testing
+    setTimeout(startCamera, 350);
+  </script>
+</body>
+</html>

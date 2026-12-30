@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gesture Reactions</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gesture Reactions</h1>
+      <p class="sub">Automatic on every website camera</p>
+    </div>
+    <label class="switch">
+      <input type="checkbox" id="masterToggle" checked />
+      <span class="slider"></span>
+    </label>
+  </header>
+
+  <section class="card">
+    <div class="row-title">Hold a gesture for ~0.4s</div>
+    <div class="grid" id="effectList"></div>
+  </section>
+
+  <footer>
+    <span id="statusText">Active on all tabs</span>
+    <span class="hint">Refresh open call tabs after install</span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
